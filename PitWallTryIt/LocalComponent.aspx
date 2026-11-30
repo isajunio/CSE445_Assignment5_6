@@ -44,7 +44,29 @@
         </div>
     </section>
 
-        <%-- ===== Cookies: Gabriela Martinez ===== --%>
+    <%-- ===== Hash: Gabriela Martinez (PitWallSecurity.dll) ===== --%>
+    <section class="section" id="hash">
+        <div class="card">
+            <span class="badge">DLL</span>
+            <h3 style="margin-top:10px;">HashPassword By: Gabriela Martinez</h3>
+            <p class="muted">PitWallSecurity.dll. Input: password string and salt string. Output: 64-character SHA-256 hex string. One-way: the hash can't be turned back into the password. This is how passwords are saved in Member.xml and Staff.xml. Try password "Cse445!" with salt "abc".</p>
+            <div class="form-row">
+                <div>
+                    <label>Password</label>
+                    <asp:TextBox ID="txtHashPass" runat="server" placeholder="Any test password" />
+                </div>
+                <div>
+                    <label>Salt</label>
+                    <asp:TextBox ID="txtHashSalt" runat="server" placeholder="Leave empty for a random salt" />
+                </div>
+                <asp:Button ID="btnHash" runat="server" Text="Run HashPassword" OnClick="btnHash_Click" CssClass="btn btn-yellow" />
+                <asp:Button ID="btnNewSalt" runat="server" Text="New salt" OnClick="btnNewSalt_Click" CssClass="btn" />
+            </div>
+            <div class="output"><asp:Label ID="lblHash" runat="server" /></div>
+        </div>
+    </section>
+
+    <%-- ===== Cookies: Gabriela Martinez ===== --%>
     <section id="cookies">
         <div class="card">
             <span class="badge">Cookie</span>
