@@ -111,7 +111,7 @@
         <div class="card">
             <span class="card-num">04</span>
             <h2>Add a staff account</h2>
-            <p class="muted">Saved to Staff.xml. The password is encrypted with the team DLL.</p>
+            <p class="muted">Saved to Staff.xml. The password is hashed (SHA-256 with a random salt) using the team DLL.</p>
 
             <div class="form-row">
                 <div>
