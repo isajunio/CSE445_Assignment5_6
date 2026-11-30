@@ -115,6 +115,9 @@
     <Compile Include="CaptchaControl.ascx.designer.cs">
       <DependentUpon>CaptchaControl.ascx</DependentUpon>
     </Compile>
+    <Compile Include="RaceWeekendPitStrategy.cs">
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
     <Compile Include="Connected Services\FantasyRef\Reference.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
