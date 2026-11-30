@@ -9,6 +9,10 @@
       {
         "Path": "PitWallTryIt\\PitWallTryIt.csproj",
         "Action": "Start"
+      },
+      {
+        "Path": "PitStrategyServices\\PitStrategyServices.csproj",
+        "Action": "Start"
       }
     ]
   }
