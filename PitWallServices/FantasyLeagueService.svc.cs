@@ -4,11 +4,11 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Web.Hosting;
-using System.Web.Script.Serialization;
+using System.Xml.Serialization;
 
 namespace PitWallServices
 {
-    //fantasy league service, saves everything in App_Data/league.json (no database)
+    //fantasy league service, saves everything in App_Data/league.xml (no database)
     public class FantasyLeagueService : IFantasyLeagueService
     {
         //points for an exact podium spot, and for a podium driver in the wrong spot
@@ -264,30 +264,29 @@ namespace PitWallServices
             return string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
         }
 
-        //gets the full path of league.json inside App_Data
+        //gets the full path of league.xml inside App_Data
         //returns string = file path
         private string FilePath()
         {
             string folder = HostingEnvironment.MapPath("~/App_Data")
                             ?? Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "App_Data");
             Directory.CreateDirectory(folder);
-            return Path.Combine(folder, "league.json");
+            return Path.Combine(folder, "league.xml");
         }
 
-        //reads the league from the json file (makes an empty one if the file is missing)
+        //reads the league from the xml file (makes an empty one if the file is missing)
         //returns LeagueData
         private LeagueData Load()
         {
             string path = FilePath();
-            if (!File.Exists(path))
-            {
-                return new LeagueData();
-            }
+            LeagueData league = null;
 
-            string json = File.ReadAllText(path);
-            LeagueData league = string.IsNullOrWhiteSpace(json)
-                ? new LeagueData()
-                : new JavaScriptSerializer().Deserialize<LeagueData>(json);
+            // A missing or empty file means "no data yet"
+            if (File.Exists(path) && new FileInfo(path).Length > 0)
+            {
+                using (var fs = File.OpenRead(path))
+                    league = (LeagueData)new XmlSerializer(typeof(LeagueData)).Deserialize(fs);
+            }
 
             league = league ?? new LeagueData();
             league.Players = league.Players ?? new List<Player>();
@@ -296,15 +295,23 @@ namespace PitWallServices
             return league;
         }
 
-        //writes the league back to the json file
+        //writes the league back to the xml file
         //league (LeagueData)
         private void Save(LeagueData league)
         {
-            File.WriteAllText(FilePath(), new JavaScriptSerializer().Serialize(league));
+            string path = FilePath();
+            string temp = path + ".tmp";
+
+            //write to a temp file first so a crash can't leave a half-written league.xml
+            using (var fs = File.Create(temp))
+                new XmlSerializer(typeof(LeagueData)).Serialize(fs, league);
+
+            if (File.Exists(path)) File.Delete(path);
+            File.Move(temp, path);
         }
     }
 
-    //everything stored in league.json
+    //everything stored in league.xml
     public class LeagueData
     {
         public List<Player> Players { get; set; } = new List<Player>();
