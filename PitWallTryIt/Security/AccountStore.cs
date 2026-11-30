@@ -49,8 +49,8 @@ namespace PitWallTryIt.Security
             {
                 XDocument doc = XDocument.Load(MemberPath);
                 XElement u = Find(doc, "Member", user);
-                if (u == null || (string)u.Element("Password") != PitWallCrypto.Encrypt(oldPass ?? "")) return false;
-                u.SetElementValue("Password", PitWallCrypto.Encrypt(newPass));
+                if (u == null || !PasswordMatches(u, oldPass ?? "")) return false;
+                SetPassword(u, newPass);   // new salt + hash (Gabriela Martinez)
                 doc.Save(MemberPath);
                 return true;
             }
@@ -165,7 +165,7 @@ namespace PitWallTryIt.Security
                 XDocument doc = XDocument.Load(MemberPath);
                 XElement u = Find(doc, "Member", user);
                 if (u == null) return false;
-                u.SetElementValue("Password", PitWallCrypto.Encrypt(newPass));
+                SetPassword(u, newPass);   // new salt + hash (Gabriela Martinez)
                 doc.Save(MemberPath);
                 return true;
             }
@@ -176,8 +176,17 @@ namespace PitWallTryIt.Security
             if (string.IsNullOrWhiteSpace(user) || string.IsNullOrEmpty(pass)) return false;
             lock (FileLock)
             {
-                XElement u = Find(XDocument.Load(path), tag, user);
-                return u != null && (string)u.Element("Password") == PitWallCrypto.Encrypt(pass);
+                XDocument doc = XDocument.Load(path);
+                XElement u = Find(doc, tag, user);
+                if (u == null || !PasswordMatches(u, pass)) return false;
+
+                // account saved before hashing: replace its old encrypted password with a hash (Gabriela Martinez)
+                if (u.Element("Salt") == null)
+                {
+                    SetPassword(u, pass);
+                    doc.Save(path);
+                }
+                return true;
             }
         }
 
@@ -196,13 +205,33 @@ namespace PitWallTryIt.Security
             {
                 XDocument doc = XDocument.Load(path);
                 if (Find(doc, tag, user) != null) return false;
-                doc.Root.Add(new XElement(tag,
-                    new XElement("Username", user.Trim()),
-                    new XElement("Password", PitWallCrypto.Encrypt(pass)),
-                    new XElement("Created", DateTime.Now.ToString("yyyy-MM-dd"))));
+                XElement u = new XElement(tag, new XElement("Username", user.Trim()));
+                SetPassword(u, pass); 
+                u.Add(new XElement("Created", DateTime.Now.ToString("yyyy-MM-dd")));
+                doc.Root.Add(u);
                 doc.Save(path);
                 return true;
             }
+        }
+
+        //=============================== Password hashing by Gabriela Martinez ===========================================
+        // Passwords arent stored directl, each user gets their own random salt and password which combined
+        // holds their hash password from PitWallSecurity.dll
+
+        private static void SetPassword(XElement u, string pass)
+        {
+            string salt = PitWallCrypto.NewSalt();
+            u.SetElementValue("Salt", salt);
+            u.SetElementValue("Password", PitWallCrypto.HashPassword(pass, salt));
+        }
+        private static bool PasswordMatches(XElement u, string pass)
+        {
+            string stored = (string)u.Element("Password") ?? "";
+            string salt = (string)u.Element("Salt");
+
+            if (salt != null) return PitWallCrypto.VerifyPassword(pass, salt, stored);
+
+            return stored == PitWallCrypto.Encrypt(pass);
         }
 
         private static XElement Find(XDocument doc, string tag, string user)

@@ -1,10 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
+﻿using PitWallSecurity;
+using System;
 using System.Web;
-using System.Web.UI;
-using System.Web.UI.WebControls;
-using PitWallSecurity;
 
 
 namespace PitWallTryIt
@@ -16,7 +12,7 @@ namespace PitWallTryIt
         }
 
         //=================== Section: Ayomide Oshilaja ===============================
-            protected void btnEncrypt_Click(object sender, EventArgs e)
+        protected void btnEncrypt_Click(object sender, EventArgs e)
         {
             lblCipher.Text = string.IsNullOrEmpty(txtPlain.Text)
                 ? "Type something first."
@@ -45,7 +41,7 @@ namespace PitWallTryIt
                 + "Favorite track zip: " + (string.IsNullOrEmpty(zip) ? "(nothing saved)" : HttpUtility.HtmlEncode(zip)) + "<br/>"
                 + "Session timeout: " + Session.Timeout + " minutes";
         }
- 
+
         // Removes the saved zip from this visitor's session
         protected void btnClearSession_Click(object sender, EventArgs e)
         {
@@ -56,7 +52,6 @@ namespace PitWallTryIt
 
         //=================== Section: TO-DO: Decrypt (Gaby) ===============================
 
-        // Gabriela Martinez - Decrypt TryIt: turns Encrypt's output back into the original text
         protected void btnDecrypt_Click(object sender, EventArgs e)
         {
             string cipher = txtCipher.Text.Trim();
@@ -80,9 +75,31 @@ namespace PitWallTryIt
             }
         }
 
-        //=================== Section: TO-DO: cookie save/read click handlers (Gaby) ===============================
+        //=================== Section: HashPassword TryIt (Gabriela Martinez) ===============================
+        protected void btnHash_Click(object sender, EventArgs e)
+        {
+            string pass = txtHashPass.Text;
+            if (pass.Length == 0)
+            {
+                lblHash.Text = "Please type a password first.";
+                return;
+            }
 
-        //=================== Section: TO-DO: cookie save/read click handlers (Gaby) ===============================
+            if (txtHashSalt.Text.Trim().Length == 0)
+            {
+                txtHashSalt.Text = PitWallCrypto.NewSalt();
+            }
+            string salt = txtHashSalt.Text.Trim();
+
+            lblHash.Text = "hash: " + HttpUtility.HtmlEncode(PitWallCrypto.HashPassword(pass, salt))
+                + "<br/>Salt used: " + HttpUtility.HtmlEncode(salt)
+                + "<br/>Using the same password + same salt always gives the same hash, if one or the other is changed then the hash will change completely.";
+        }
+        protected void btnNewSalt_Click(object sender, EventArgs e)
+        {
+            txtHashSalt.Text = PitWallCrypto.NewSalt();
+            lblHash.Text = "A new random salt created, please click Run HashPassword to continue.";
+        }
 
 
         //=================== Section: TO-DO:Captcha check click handler (Izzy) ===============================

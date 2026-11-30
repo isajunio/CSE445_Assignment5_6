@@ -186,9 +186,16 @@
                     <td>Remembers a favorite track zip for the visit and auto-fills Track weather on Race weekend.</td>
                     <td><a class="link-arrow" href="LocalComponent.aspx#session">TryIt</a></td>
                 </tr>
+                  <tr>
+                    <td class="num">13</td><td><strong>Password hashing</strong></td><td>Gabriela Martinez</td>
+                    <td><span class="badge">DLL</span></td><td>HashPassword</td>
+                    <td><span class="chip">string password</span><span class="chip">string salt</span></td><td><span class="chip">string</span></td>
+                    <td>One-way SHA-256 hash with a random salt. Used to save and check passwords in Member.xml and Staff.xml.</td>
+                    <td><a class="link-arrow" href="LocalComponent.aspx#hash">TryIt</a></td>
+                </tr>
             </table>
             <div class="table-foot">
-                <span>12 components and services</span>
+                <span>13 components and services</span>
                 <%-- TODO (team): replace with the WebStrar URL before submitting --%>
                 <span>Deployed at [WebStrar URL]</span>
             </div>
