@@ -193,11 +193,18 @@
                     <td>One-way SHA-256 hash with a random salt. Used to save and check passwords in Member.xml and Staff.xml.</td>
                     <td><a class="link-arrow" href="LocalComponent.aspx#hash">TryIt</a></td>
                 </tr>
+                <tr>
+                    <td class="num">14</td><td><strong>Pit strategy</strong></td><td>Gabriela Martinez</td>
+                    <td><span class="badge badge-service">REST service</span></td><td>EstimateRaceTime</td>
+                    <td><span class="chip">double averageLapSeconds</span><span class="chip">int totalLaps</span><span class="chip">int plannedPitStops</span><span class="chip">double pitStopLossSeconds</span></td>
+                    <td><span class="chip">double</span></td>
+                    <td>Estimates total race time in seconds: (average lap × laps) + (pit stops × time lost per stop). Rejects unrealistic inputs with HTTP 400.</td>
+                    <td><a class="link-arrow" href="RaceWeekend.aspx#pit-strategy">TryIt</a></td>
+                </tr>
             </table>
             <div class="table-foot">
-                <span>13 components and services</span>
-                <%-- TODO (team): replace with the WebStrar URL before submitting --%>
-                <span>Deployed at [WebStrar URL]</span>
+                <span>14 components and services</span>
+                <span>Deployed at https://webstrarportal.fulton.asu.edu/sites/website63/Page0/Default.aspx</span>
             </div>
         </div>
     </section>
