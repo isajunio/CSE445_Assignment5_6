@@ -204,8 +204,7 @@
             </table>
             <div class="table-foot">
                 <span>14 components and services</span>
-                <%-- TODO (team): replace with the WebStrar URL before submitting --%>
-                <span>Deployed at [WebStrar URL]</span>
+                <span>Deployed at https://webstrarportal.fulton.asu.edu/sites/website63/Page0/Default.aspx</span>
             </div>
         </div>
     </section>
